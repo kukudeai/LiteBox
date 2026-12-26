@@ -52,4 +52,12 @@ flowchart TB
     class Remote,Publish,Download,Apply extra
 ```
 
+## 免责声明
+
+LiteBox 是独立开发的第三方 Xposed 模块，与腾讯官方无隶属关系。它会在 QQ 或 TIM 运行时改变部分功能的行为，可能导致应用异常或数据丢失。
+
+[《QQ 软件许可及服务协议》](https://ti.qq.com/agreement/index.html) 第 8.2.2 条和第 8.3 条涉及第三方插件的制作、发布与使用。违规可能导致功能受限或封号。请遵守适用法律和平台协议，尊重他人隐私。
+
+本项目按现状提供，不保证兼容性或稳定性。请自行评估风险并备份重要数据。
+
 [MIT 许可证](LICENSE) · [第三方声明](THIRD_PARTY_NOTICES.md)
