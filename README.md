@@ -1,6 +1,10 @@
 # LiteBox
 
-LiteBox 是一款面向 Android QQ 和 TIM 的免费开源 Xposed 模块，提供聊天增强、群管理和本地自动化功能。
+LiteBox 是一款面向 Android QQ 和 TIM 的免费 Xposed 模块，提供聊天增强、群管理和本地自动化功能。
+
+**本仓库仅开源 Android 客户端。** 客户端自带原生设置页，后端服务和 Vue 模块界面需自行开发。
+
+功能引擎内置于 APK，目前只能随 APK 更新。若要通过自己的服务器远程更新引擎，还需自行实现服务端的功能包分发和客户端的下载、校验与加载。
 
 ## 主要功能
 
@@ -13,42 +17,39 @@ LiteBox 是一款面向 Android QQ 和 TIM 的免费开源 Xposed 模块，提�
 ## 项目结构
 
 ```mermaid
-flowchart LR
-    App("app<br/>Xposed 入口 · 原生界面<br/>脚本运行 · 任务调度")
-    Engine("engine<br/>QQ 与 TIM 适配<br/>消息处理 · 群管理")
-    Api("api<br/>宿主访问 · 事件回调<br/>共用界面组件")
+flowchart TB
+    Root([LiteBox]) --> Client("已开源 · Android 客户端")
+    Root -.-> Custom("按需自行开发")
 
-    App -->|依赖| Engine
-    Engine -->|依赖| Api
+    Client --> App("app<br/>模块入口与原生设置")
+    Client --> Engine("engine<br/>功能实现与宿主适配")
+    Client --> Api("api<br/>公共接口与界面组件")
+    Custom -.-> Extra("后端服务<br/>Vue 模块界面<br/>客户端远程更新逻辑")
 
-    style App fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
-    style Engine fill:#ede9fe,stroke:#8b5cf6,color:#4c1d95
-    style Api fill:#ccfbf1,stroke:#0d9488,color:#134e4a
+    classDef source fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
+    classDef extra fill:#fff7ed,stroke:#ea580c,color:#7c2d12,stroke-dasharray:5 3
+    class Client,App,Engine,Api source
+    class Custom,Extra extra
 ```
 
-[app 源码](app/src/main) · [engine 源码](engine/src/main) · [api 源码](api/src/main)
+客户端模块依赖　[app](app/src/main) → [engine](engine/src/main) → [api](api/src/main)
 
 ## 运行流程
 
 ```mermaid
 flowchart TB
-    Host(["QQ 或 TIM 主进程启动"]) --> Entry("Xposed 加载 LiteBox")
-    Entry --> Config("读取本地设置")
+    Local(["当前客户端 · 随 APK 更新"]) --> Build("三个模块打包成一个 APK")
+    Build --> Entry("QQ 或 TIM 启动时<br/>Xposed 加载 LiteBox")
+    Entry --> Run("按本地配置启动内置引擎<br/>处理消息、脚本和定时任务")
 
-    Config --> Hooks("适配宿主版本并注册 Hook")
-    Config --> Scripts("加载当前账号的自启脚本")
-    Config --> Timers("读取当前账号的定时任务")
+    Remote(["远程更新示例 · 需自行实现"]) -.-> Publish("后端发布已签名的功能包")
+    Publish -.-> Download("客户端检查版本<br/>有更新时下载功能包")
+    Download -.-> Apply("校验签名和版本兼容性<br/>通过后加载新版引擎")
 
-    Hooks -->|消息或界面事件| Feature("执行已开启的功能")
-    Scripts -->|触发脚本事件| Callback("调用脚本回调")
-    Timers -->|计划时间到达| Task("执行已启用的任务")
-
-    classDef boot fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
-    classDef setup fill:#ede9fe,stroke:#8b5cf6,color:#4c1d95
-    classDef action fill:#ccfbf1,stroke:#0d9488,color:#134e4a
-    class Host,Entry,Config boot
-    class Hooks,Scripts,Timers setup
-    class Feature,Callback,Task action
+    classDef source fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
+    classDef extra fill:#fff7ed,stroke:#ea580c,color:#7c2d12,stroke-dasharray:5 3
+    class Local,Build,Entry,Run source
+    class Remote,Publish,Download,Apply extra
 ```
 
 [MIT 许可证](LICENSE) · [第三方声明](THIRD_PARTY_NOTICES.md)
