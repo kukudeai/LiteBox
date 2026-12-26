@@ -1,0 +1,7 @@
+<resources>
+    <string-array name="scope">
+        <item>com.tencent.mobileqq</item>
+        <item>com.tencent.tim</item>
+        <item>com.miui.screenrecorder</item>
+    </string-array>
+</resources>

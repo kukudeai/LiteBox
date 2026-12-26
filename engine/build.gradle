@@ -1,0 +1,24 @@
+plugins { id 'com.android.library' }
+
+def dexKitDependency = 'org.luckypray:dexkit:2.3.0'
+def locatorDigest = java.security.MessageDigest.getInstance('SHA-256')
+locatorDigest.update(dexKitDependency.getBytes('UTF-8'))
+locatorDigest.update(file('src/main/java/cn/lzlnb/litebox/engine/HostDiscovery.java').bytes)
+def locatorRevision = locatorDigest.digest().encodeHex().toString()
+
+android {
+    namespace 'cn.lzlnb.litebox.engine'
+    compileSdk 36
+    defaultConfig {
+        minSdk 28
+        buildConfigField 'String', 'LOCATOR_REVISION', '"' + locatorRevision + '"'
+    }
+    buildFeatures { buildConfig true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies {
+    api project(':api')
+    implementation dexKitDependency
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20260814'
+}
